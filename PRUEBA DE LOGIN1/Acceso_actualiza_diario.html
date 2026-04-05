@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registros de Hoy</title>
+
+  <!-- Bootstrap para estilos modernos y responsive -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+  <!-- jQuery necesario para futuras interacciones si se desea -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <style>
+    /* Estilo general del cuerpo */
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom, #1e2a38, #283a4d);
+      color: white;
+      padding: 20px;
+    }
+
+    /* Título centrado */
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    /* Estilo de la tabla */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #1c2a38;
+      color: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    /* Celdas */
+    th, td {
+      padding: 12px 10px;
+      text-align: center;
+      border-bottom: 1px solid #34495e;
+    }
+
+    /* Encabezados */
+    th {
+      background-color: #27384d;
+      font-weight: bold;
+      color: #f2f2f2;
+    }
+
+    /* Hover sobre filas */
+    tr:hover {
+      background-color: #3d566e;
+    }
+
+    /* Botón general */
+    .btn {
+      background-color: #3498db;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+
+    .btn:hover {
+      background-color: #2980b9;
+    }
+
+    /* Botón Volver */
+    .volver {
+      background-color: #c0392b;
+    }
+
+    .volver:hover {
+      background-color: #a93226;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Título principal -->
+<h1>Ingreso de Hoy</h1>
+
+<!-- Botón que activa la carga de registros desde el backend -->
+<button class="btn" onclick="cargarRegistrosHoy()">Cargar accesos</button>
+
+<!-- Tabla que mostrará los datos de accesos de hoy -->
+<table id="tablaHoy">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Empleado</th>
+      <th>Área</th>
+      <th>Tipo</th>
+      <th>Resultado</th>
+      <th>Motivo</th>
+      <th>Fecha/Hora</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<!-- Botón para regresar al panel principal -->
+<button class="btn volver" onclick="window.location.href='panel_admin.html'">Volver</button>
+
+<script>
+  // Función que carga los registros de accesos del día actual desde el backend
+  function cargarRegistrosHoy() {
+    fetch("http://localhost:8080/api/accesos/hoy")
+      .then(res => res.json())
+      .then(data => {
+        const tbody = document.querySelector("#tablaHoy tbody");
+        tbody.innerHTML = "";
+
+        // Si no hay datos, mostrar un mensaje en la tabla
+        if (data.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center">Nadie a ingresado.</td></tr>`;
+        } else {
+          // Por cada registro, agregar una fila a la tabla
+          data.forEach(registro => {
+            const fila = document.createElement("tr");
+            fila.innerHTML = `
+              <td>${registro.id}</td>
+              <td>${registro.nombreEmpleado}</td>
+              <td>${registro.area}</td>
+              <td>${registro.tipo}</td>
+              <td>${registro.resultado}</td>
+              <td>${registro.motivo}</td>
+              <td>${registro.fechaHora}</td>
+            `;
+            tbody.appendChild(fila);
+          });
+        }
+      })
+      .catch(err => {
+        console.error("❌ Error al cargar registros de hoy:", err);
+        alert("Error al cargar registros de hoy");
+      });
+  }
+</script>
+
+</body>
+</html>

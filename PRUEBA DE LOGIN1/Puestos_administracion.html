@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Puestos Administrativos</title>
+
+  <!-- Bootstrap 4.6 para estilos y componentes responsivos -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <!-- jQuery necesario para Bootstrap y manipulación del DOM -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <style>
+    /* Estilo general del fondo y tipografía */
+    body {
+      background: linear-gradient(135deg, #1e272e, #2f3542);
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+      padding: 30px;
+    }
+
+    /* Estilo del título principal */
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    /* Botón Agregar personalizado */
+    .btn-success {
+      background-color: #6c5ce7;
+      border: none;
+    }
+
+    .btn-success:hover {
+      background-color: #5a4dcf;
+    }
+
+    /* Tabla con estilo oscuro y filas interactivas */
+    .table-dark {
+      background-color: #2c3e50;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .table-dark tbody tr {
+      cursor: pointer;
+    }
+
+    .table-dark tbody tr:hover {
+      background-color: #3d566e;
+    }
+
+    /* Estilo visual del modal emergente */
+    .modal-content {
+      background: linear-gradient(135deg, rgba(108, 92, 231, 0.2), rgba(162, 155, 254, 0.1));
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      color: white;
+    }
+
+    /* Estilo de los campos de entrada */
+    .form-control {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+    }
+
+    .form-control:focus {
+      background-color: rgba(255, 255, 255, 0.1);
+      outline: none;
+      box-shadow: 0 0 8px #a29bfe;
+    }
+
+    /* Botones de acciones en el modal */
+    .modal-footer .btn-primary {
+      background-color: #0984e3;
+    }
+
+    .modal-footer .btn-secondary {
+      background-color: #636e72;
+    }
+
+    .modal-footer .btn-danger {
+      background-color: #d63031;
+    }
+
+    /* Botón para regresar al panel de administrador */
+    .volver {
+      background-color: #c0392b;
+      margin-top: 20px;
+    }
+    .volver:hover {
+      background-color: #a93226;
+    }
+  </style>
+</head>
+<body>
+  <!-- Título principal -->
+  <h2>Gestión de Puestos Administrativos</h2>
+
+  <!-- Botón para abrir el modal para agregar nuevo puesto -->
+  <div class="mb-3">
+    <button class="btn btn-success" onclick="abrirModalNuevo()">Agregar Puesto</button>
+  </div>
+
+  <!-- Tabla donde se mostrarán los puestos existentes -->
+  <table class="table table-bordered table-dark">
+    <thead class="thead-light">
+      <tr>
+        <th>ID</th>
+        <th>Puesto</th>
+      </tr>
+    </thead>
+    <tbody id="tablaPuestos"></tbody>
+  </table>
+
+  <!-- Botón para volver al panel de administración -->
+  <button class="btn volver" onclick="window.location.href='panel_admin.html'">Volver</button>
+
+  <!-- Modal para agregar, editar o eliminar puesto -->
+  <div class="modal fade" id="modalPuesto" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title">Puesto Administrativo</h5>
+          <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Campo oculto para almacenar el ID del puesto (solo si se edita) -->
+          <input type="hidden" id="puestoId">
+          <div class="form-group">
+            <label for="nombrePuesto">Nombre del Puesto</label>
+            <input type="text" id="nombrePuesto" class="form-control" placeholder="Ej. Director General">
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <!-- Botones para guardar, cancelar o eliminar -->
+          <button class="btn btn-primary" onclick="guardarPuesto()">Guardar</button>
+          <button class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+          <button class="btn btn-danger" onclick="eliminarDesdeModal()">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle con dependencias -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    let puestos = [];
+
+    // Función para cargar los puestos administrativos desde el backend
+    function cargarPuestos() {
+      fetch('http://localhost:8080/api/puestos-admin')
+        .then(res => res.json())
+        .then(data => {
+          puestos = data;
+          const tbody = document.getElementById('tablaPuestos');
+          tbody.innerHTML = '';
+
+          // Llenar la tabla con cada puesto
+          data.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${p.id}</td>
+              <td>${p.puesto}</td>`;
+            // Al hacer clic, se abre el modal con los datos
+            tr.addEventListener('click', () => {
+              document.getElementById('puestoId').value = p.id;
+              document.getElementById('nombrePuesto').value = p.puesto;
+              $('#modalPuesto').modal('show');
+            });
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(() => alert("No se pudieron cargar los puestos administrativos."));
+    }
+
+    // Abre el modal limpio para agregar un nuevo puesto
+    function abrirModalNuevo() {
+      document.getElementById('puestoId').value = '';
+      document.getElementById('nombrePuesto').value = '';
+      $('#modalPuesto').modal('show');
+    }
+
+    // Guardar un puesto (nuevo o actualizado)
+    function guardarPuesto() {
+      const id = document.getElementById('puestoId').value;
+      const puesto = document.getElementById('nombrePuesto').value.trim();
+
+      if (!puesto) {
+        alert("El nombre del puesto no puede estar vacío.");
+        return;
+      }
+
+      const data = { id: parseInt(id || 0), puesto };
+      const metodo = id ? 'PUT' : 'POST'; // PUT si es edición, POST si es nuevo
+
+      fetch('http://localhost:8080/api/puestos-admin', {
+        method: metodo,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(() => {
+        $('#modalPuesto').modal('hide');
+        cargarPuestos(); // Actualizar la tabla
+      })
+      .catch(() => alert("No se pudo guardar el puesto."));
+    }
+
+    // Eliminar un puesto por su ID (con confirmación)
+    function eliminarPuesto(id) {
+      if (confirm('¿Deseas eliminar este puesto?')) {
+        fetch(`http://localhost:8080/api/puestos-admin/${id}`, {
+          method: 'DELETE'
+        })
+        .then(() => cargarPuestos())
+        .catch(() => alert("No se pudo eliminar el puesto."));
+      }
+    }
+
+    // Llamado al eliminar desde el modal
+    function eliminarDesdeModal() {
+      const id = document.getElementById('puestoId').value;
+      if (id) eliminarPuesto(id);
+      $('#modalPuesto').modal('hide');
+    }
+
+    // Ejecutar al cargar la página
+    cargarPuestos();
+  </script>
+</body>
+</html>

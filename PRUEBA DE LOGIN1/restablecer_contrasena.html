@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Restablecer Contraseña</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom, #1e2a38, #283a4d);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background-color: #2c3e50;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+      width: 350px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    button {
+      background-color: #1abc9c;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #16a085;
+    }
+
+    .mensaje {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 0.95rem;
+    }
+
+    .error {
+      color: #ff4d4d;
+    }
+
+    .exito {
+      color: #2ecc71;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Restablecer Contraseña</h2>
+  <form id="formRestablecer">
+    <input type="password" id="nueva" placeholder="Nueva contraseña" required />
+    <input type="password" id="confirmar" placeholder="Confirmar contraseña" required />
+    <button type="submit">Actualizar</button>
+    <div id="mensaje" class="mensaje"></div>
+  </form>
+</div>
+
+<script>
+  const form = document.getElementById('formRestablecer');
+  const mensaje = document.getElementById('mensaje');
+
+  // Extraer parámetros de la URL
+  const params = new URLSearchParams(window.location.search);
+  const correo = params.get('correo');
+  const codigo = params.get('codigo');
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    mensaje.textContent = "";
+
+    const nueva = document.getElementById('nueva').value;
+    const confirmar = document.getElementById('confirmar').value;
+
+    if (nueva !== confirmar) {
+      mensaje.textContent = "Las contraseñas no coinciden.";
+      mensaje.className = "mensaje error";
+      return;
+    }
+
+    fetch("http://localhost:8080/api/usuarios-admin/actualizar-contrasena", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ correo, codigo, contraseña: nueva })
+    })
+    .then(response => response.text())
+    .then(data => {
+      mensaje.textContent = data;
+      mensaje.className = data.includes("correctamente") ? "mensaje exito" : "mensaje error";
+      if (data.includes("correctamente")) {
+        setTimeout(() => {
+          window.location.href = "login_admin.html";
+        }, 2000);
+      }
+    })
+    .catch(() => {
+      mensaje.textContent = "Error al conectar con el servidor.";
+      mensaje.className = "mensaje error";
+    });
+  });
+</script>
+
+</body>
+</html>

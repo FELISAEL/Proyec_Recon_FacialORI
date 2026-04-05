@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Empleados Registrados</title>
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>
+    /* Estilos generales del cuerpo */
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom, #0e0e0e, #1f1f1f);
+      color: white;
+      padding: 20px;
+    }
+    /* Título principal */
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ffcc00;
+    }
+    /* Estilos para la tabla */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #1c1c1c;
+      color: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 8px rgba(255,255,255,0.1);
+    }
+    th, td {
+      padding: 12px 10px;
+      text-align: center;
+      border-bottom: 1px solid #333;
+    }
+    th {
+      background-color: #2c2c2c;
+      font-weight: bold;
+    }
+    tr:hover {
+      background-color: #333;
+    }
+    /* Estilos para botones */
+    .btn {
+      background-color: #ffcc00;
+      color: black;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px 10px 20px 0;
+    }
+    .btn:hover {
+      background-color: #e6b800;
+    }
+    .btn-rojo {
+      background-color: #e74c3c;
+    }
+    .btn-rojo:hover {
+      background-color: #c0392b;
+    }
+    /* Estilos para el modal */
+    .modal-content {
+      background-color: #2c2c2c;
+      color: white;
+      border-radius: 10px;
+      border: none;
+    }
+    .modal-title {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Empleados Registrados</h1>
+<!-- Botón para cargar empleados -->
+<div class="d-flex justify-content-start mb-3">
+  <button class="btn" onclick="cargarEmpleados()">Cargar</button>
+</div>
+
+<!-- Tabla para mostrar empleados -->
+<table id="tablaEmpleados">
+  <thead>
+    <tr>
+      <th>ID</th><th>Nombre</th><th>DPI</th><th>Fecha Nacimiento</th><th>Sexo</th>
+      <th>Teléfono</th><th>Correo</th><th>Área</th><th>Puesto</th><th>Encoding</th>
+      <th>Estado</th><th>Fecha Registro</th><th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<!-- Botón para volver al panel principal -->
+<button class="btn btn-rojo" onclick="window.location.href='panel_admin.html'">Volver</button>
+
+<!-- Modal para editar empleado -->
+<div class="modal fade" id="modalEmpleado" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Formulario de Empleado</h5>
+        <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editId">
+        <div class="form-group"><label>Nombre</label><input type="text" id="editNombre" class="form-control"></div>
+        <!-- Validación DPI: solo 13 dígitos -->
+        <div class="form-group"><label>DPI</label><input type="text" id="editDpi" class="form-control" maxlength="13" pattern="\d{13}" title="Debe contener 13 dígitos numéricos" required></div>
+        <div class="form-group"><label>Fecha Nacimiento</label><input type="date" id="editFechaNacimiento" class="form-control"></div>
+        <div class="form-group"><label>Sexo</label><input type="text" id="editSexo" class="form-control"></div>
+        <!-- Validación Teléfono: solo 8 dígitos -->
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" id="editTelefono" class="form-control" maxlength="8" pattern="\d{8}" title="Debe contener 8 dígitos numéricos" required>
+        </div>
+        <div class="form-group"><label>Correo</label><input type="email" id="editCorreo" class="form-control"></div>
+        <!-- Selección de área y puesto -->
+        <div class="form-group">
+          <label>Área</label>
+          <select id="editArea" class="form-control" onchange="cargarPuestosEditar()">
+            <option value="">Seleccione un área</option>
+            <option value="Administración">Administración</option>
+            <option value="Operativo">Operativo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Puesto</label>
+          <select id="editPuesto" class="form-control"></select>
+        </div>
+        <!-- Campos solo lectura -->
+        <div class="form-group"><label>Encoding</label><input type="text" id="editEncoding" class="form-control" disabled></div>
+        <div class="form-group"><label>Estado</label><input type="text" id="editEstado" class="form-control" disabled></div>
+        <div class="form-group"><label>Fecha Registro</label><input type="text" id="editFechaRegistro" class="form-control" disabled></div>
+      </div>
+      <!-- Acciones del modal -->
+      <div class="modal-footer">
+        <button class="btn btn-success" onclick="guardarEmpleado()">Guardar</button>
+        <button class="btn btn-danger" onclick="eliminarEmpleado()">Eliminar</button>
+        <button class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let empleadoActual = null;
+
+// Cargar empleados desde la API
+function cargarEmpleados() {
+  fetch("http://localhost:8080/api/empleados")
+    .then(res => res.json())
+    .then(data => {
+      const tabla = document.querySelector("#tablaEmpleados tbody");
+      tabla.innerHTML = "";
+      data.forEach(emp => {
+        const fechaNacimiento = emp.fechaNacimiento ? new Date(emp.fechaNacimiento).toLocaleDateString() : '-';
+        const fechaRegistro = emp.fechaRegistro ? new Date(emp.fechaRegistro).toLocaleString() : '-';
+        const fila = document.createElement("tr");
+        fila.innerHTML = `
+          <td>${emp.id}</td><td>${emp.nombre}</td><td>${emp.dpi}</td><td>${fechaNacimiento}</td>
+          <td>${emp.sexo}</td><td>${emp.telefono}</td><td>${emp.correo}</td><td>${emp.area}</td>
+          <td>${emp.puesto}</td>
+          <td><span style="color:#ccc">[Vector]</span> <button class="btn btn-sm btn-dark" onclick='verEncoding(${JSON.stringify(emp.encoding)})'>🔍</button></td>
+          <td>${emp.estado}</td><td>${fechaRegistro}</td>
+          <td><button class="btn btn-sm" onclick='editarEmpleado(${JSON.stringify(emp)})'>Editar</button></td>`;
+        tabla.appendChild(fila);
+      });
+    });
+}
+
+// Cargar puestos según el área seleccionada
+function cargarPuestosEditar() {
+  const tipo = document.getElementById("editArea").value;
+  const puestoSelect = document.getElementById("editPuesto");
+  puestoSelect.innerHTML = '<option value="">Cargando puestos...</option>';
+  let url = tipo === 'Administración'
+    ? "http://localhost:8080/api/puestos-admin"
+    : "http://localhost:8080/api/puestos-no-admin";
+  fetch(url)
+    .then(res => res.json())
+    .then(data => {
+      puestoSelect.innerHTML = '<option value="">Seleccione un puesto</option>';
+      data.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.puesto;
+        opt.textContent = p.puesto;
+        puestoSelect.appendChild(opt);
+      });
+      if (empleadoActual && empleadoActual.puesto) {
+        puestoSelect.value = empleadoActual.puesto;
+      }
+    });
+}
+
+// Mostrar datos del empleado para edición
+function editarEmpleado(emp) {
+  empleadoActual = emp;
+  document.getElementById("editId").value = emp.id;
+  document.getElementById("editNombre").value = emp.nombre;
+  document.getElementById("editDpi").value = emp.dpi;
+  const fNac = new Date(emp.fechaNacimiento || emp.fecha_nacimiento);
+  document.getElementById("editFechaNacimiento").value = fNac.toISOString().split('T')[0];
+  document.getElementById("editSexo").value = emp.sexo;
+  document.getElementById("editTelefono").value = emp.telefono;
+  document.getElementById("editCorreo").value = emp.correo;
+  document.getElementById("editArea").value = emp.area;
+  cargarPuestosEditar();
+  document.getElementById("editEncoding").value = emp.encoding;
+  document.getElementById("editEstado").value = emp.estado;
+  const fReg = new Date(emp.fechaRegistro || emp.fecha_registro);
+  document.getElementById("editFechaRegistro").value = fReg.toLocaleString();
+  $('#modalEmpleado').modal('show');
+}
+
+// Guardar cambios del empleado
+function guardarEmpleado() {
+  const telefono = document.getElementById("editTelefono").value.trim();
+  if (!/^\d{8}$/.test(telefono)) {
+    alert("❗ El número de teléfono debe contener exactamente 8 dígitos numéricos.");
+    return;
+  }
+  const dpi = document.getElementById("editDpi").value.trim();
+  if (!/^\d{13}$/.test(dpi)) {
+    alert("❗ El número de DPI debe contener exactamente 13 dígitos numéricos.");
+    return;
+  }
+  const datos = {
+    id: document.getElementById("editId").value,
+    nombre: document.getElementById("editNombre").value,
+    dpi,
+    fechaNacimiento: document.getElementById("editFechaNacimiento").value,
+    sexo: document.getElementById("editSexo").value,
+    telefono,
+    correo: document.getElementById("editCorreo").value,
+    area: document.getElementById("editArea").value,
+    puesto: document.getElementById("editPuesto").value,
+    encoding: document.getElementById("editEncoding").value,
+    estado: document.getElementById("editEstado").value
+  };
+  fetch("http://localhost:8080/api/empleados", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(datos)
+  })
+  .then(res => res.ok ? res.text() : Promise.reject("Error"))
+  .then(() => {
+    alert("✅ Empleado actualizado");
+    $('#modalEmpleado').modal('hide');
+    cargarEmpleados();
+  })
+  .catch(() => alert("❌ Error al guardar los cambios"));
+}
+
+// Ver el vector de encoding
+function verEncoding(encoding) {
+  const texto = Array.isArray(encoding) ? encoding.join(", ") : encoding;
+  alert("Encoding del empleado:\n" + texto);
+}
+
+// Eliminar empleado
+function eliminarEmpleado() {
+  if (!empleadoActual) return;
+  if (!confirm("¿Seguro que deseas eliminar este empleado?")) return;
+  fetch(`http://localhost:8080/api/empleados/{{id}}`, { method: "DELETE" })
+    .then(res => res.ok ? res.text() : Promise.reject("Error"))
+    .then(() => {
+      alert("🗑️ Empleado eliminado");
+      $('#modalEmpleado').modal('hide');
+      cargarEmpleados();
+    })
+    .catch(() => alert("❌ No se pudo eliminar"));
+}
+
+// Carga inicial al abrir la página
+cargarEmpleados();
+</script>
+</body>
+</html>

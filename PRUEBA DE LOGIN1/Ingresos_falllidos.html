@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Intentos Fallidos</title>
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <!-- jsPDF para exportar PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    /* Estilos generales del cuerpo */
+    body {
+      background: linear-gradient(135deg, #1e272e, #2f3542);
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+      padding: 30px;
+    }
+
+    /* Título principal */
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #ffcc00;
+    }
+
+    /* Botones personalizados */
+    .btn-success {
+      background-color: #6c5ce7;
+      border: none;
+    }
+
+    .btn-success:hover {
+      background-color: #5a4dcf;
+    }
+
+    .btn-danger {
+      background-color: #d63031;
+      border: none;
+    }
+
+    .btn-danger:hover {
+      background-color: #c0392b;
+    }
+
+    /* Estilo para la tabla de registros */
+    .table-dark {
+      background-color: #2c3e50;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .table-dark tbody tr {
+      cursor: pointer;
+    }
+
+    .table-dark tbody tr:hover {
+      background-color: #3d566e;
+    }
+
+    /* Estilo del contenido del modal */
+    .modal-content {
+      background: linear-gradient(135deg, rgba(108, 92, 231, 0.2), rgba(162, 155, 254, 0.1));
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      color: white;
+    }
+
+    .form-control {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+    }
+
+    .form-control:focus {
+      background-color: rgba(255, 255, 255, 0.1);
+      outline: none;
+      box-shadow: 0 0 8px #a29bfe;
+    }
+
+    /* Botones del modal */
+    .modal-footer .btn-primary {
+      background-color: #0984e3;
+    }
+
+    .modal-footer .btn-secondary {
+      background-color: #636e72;
+    }
+
+    .modal-footer .btn-danger {
+      background-color: #d63031;
+    }
+
+    /* Botón volver */
+    .volver {
+      background-color: #c0392b;
+      margin-top: 20px;
+    }
+
+    .volver:hover {
+      background-color: #a93226;
+    }
+  </style>
+</head>
+<body>
+  <!-- Encabezado principal -->
+  <h2>Registro de Intentos Fallidos</h2>
+
+  <!-- Botón para exportar los intentos a PDF -->
+  <div class="mb-3">
+    <button class="btn btn-danger" onclick="exportarPDF()">Exportar PDF</button>
+  </div>
+
+  <!-- Tabla de registros -->
+  <table class="table table-bordered table-dark">
+    <thead class="thead-light">
+      <tr>
+        <th>ID</th>
+        <th>ID Empleado</th>
+        <th>Nombre</th>
+        <th>Área Intento Ingresar</th>
+        <th>Motivo</th>
+        <th>Fecha</th>
+        <th>Imagen</th>
+        <th>Descargar</th>
+      </tr>
+    </thead>
+    <tbody id="tablaIntentos"></tbody>
+  </table>
+
+  <!-- Botón para volver al panel principal -->
+  <button class="btn volver" onclick="window.location.href='panel_admin.html'">Volver</button>
+
+  <!-- Modal para crear o editar intento fallido -->
+  <div class="modal fade" id="modalIntento" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title">Gestionar Intento Fallido</h5>
+          <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Mensajes de error -->
+          <div id="errores" class="alert alert-danger d-none"></div>
+          <!-- Campos del formulario -->
+          <input type="hidden" id="idIntento">
+
+          <div class="form-group">
+            <label for="id_empleado">ID Empleado</label>
+            <input type="number" class="form-control" id="id_empleado" required>
+          </div>
+
+          <div class="form-group">
+            <label for="nombre_empleado">Nombre</label>
+            <input type="text" class="form-control" id="nombre_empleado" readonly>
+          </div>
+
+          <div class="form-group">
+            <label for="area">Área</label>
+            <input type="text" class="form-control" id="area">
+          </div>
+
+          <div class="form-group">
+            <label for="motivo">Motivo</label>
+            <input type="text" class="form-control" id="motivo" required>
+          </div>
+
+          <div class="form-group">
+            <label for="fecha">Fecha</label>
+            <input type="datetime-local" class="form-control" id="fecha" required>
+          </div>
+
+          <div class="form-group">
+            <label for="imagen">Imagen (Base64)</label>
+            <textarea class="form-control" id="imagen" rows="3" placeholder="Opcional"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button class="btn btn-primary" onclick="guardarIntento()">Guardar</button>
+          <button class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+          <button class="btn btn-danger" onclick="eliminarDesdeModal()">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const API_URL = "http://localhost:8080/api/intentos";
+
+    // Mostrar errores que vienen del backend
+    function mostrarErroresBackend(mensajes) {
+      const div = document.getElementById('errores');
+      div.classList.remove('d-none');
+      div.innerHTML = "<strong>Errores:</strong><ul>" +
+        Object.values(mensajes).map(msg => `<li>${msg}</li>`).join('') +
+        "</ul>";
+    }
+
+    // Carga los intentos en la tabla al abrir la página
+    function cargarIntentos() {
+      fetch(API_URL)
+        .then(res => res.json())
+        .then(data => {
+          const tbody = document.getElementById('tablaIntentos');
+          tbody.innerHTML = '';
+
+          // Recorre los datos y los inserta en la tabla
+          data.forEach(i => {
+            const base64 = i.imagenBase64 || i.imagen_base64;
+            const imagenHTML = base64
+              ? `<img src="data:image/jpeg;base64,${base64}" width="60" style="border-radius: 6px;">`
+              : "—";
+            const botonDescarga = base64
+              ? `<a download="rostro_${i.id}.jpg" href="data:image/jpeg;base64,${base64}" class="btn btn-sm btn-outline-light">📅</a>`
+              : "—";
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${i.id}</td>
+              <td>${i.id_empleado ?? "-"}</td>
+              <td>${i.nombre_empleado ?? "Desconocido"}</td>
+              <td>${i.area || "—"}</td>
+              <td>${i.motivo}</td>
+              <td>${i.fecha}</td>
+              <td>${imagenHTML}</td>
+              <td>${botonDescarga}</td>
+            `;
+
+            // Al hacer clic en una fila se abre el modal con los datos cargados
+            tr.addEventListener('click', () => {
+              document.getElementById('idIntento').value = i.id;
+              document.getElementById('fecha').value = new Date(i.fecha).toISOString().slice(0, 16);
+              document.getElementById('motivo').value = i.motivo;
+              document.getElementById('area').value = i.area || '';
+              document.getElementById('imagen').value = i.imagen_base64 || '';
+              $('#modalIntento').modal('show');
+            });
+
+            tbody.appendChild(tr);
+          });
+        });
+    }
+
+    // Abre el modal para nuevo intento
+    function abrirModalNuevo() {
+      document.getElementById('idIntento').value = '';
+      document.getElementById('fecha').value = '';
+      document.getElementById('motivo').value = '';
+      document.getElementById('area').value = '';
+      document.getElementById('imagen').value = '';
+      document.getElementById('errores').classList.add('d-none');
+      $('#modalIntento').modal('show');
+    }
+
+    // Guarda o actualiza el intento (según si tiene ID o no)
+    function guardarIntento() {
+      const id = document.getElementById('idIntento').value;
+      const intento = {
+        id: parseInt(id || 0),
+        fecha: document.getElementById('fecha').value,
+        motivo: document.getElementById('motivo').value.trim(),
+        area: document.getElementById('area').value.trim(),
+        imagen_base64: document.getElementById('imagen').value.trim()
+      };
+
+      const metodo = id ? 'PUT' : 'POST';
+
+      fetch(API_URL, {
+        method: metodo,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(intento)
+      })
+      .then(async res => {
+        if (!res.ok) {
+          const errores = await res.json();
+          mostrarErroresBackend(errores);
+          return;
+        }
+        $('#modalIntento').modal('hide');
+        cargarIntentos();
+      });
+    }
+
+    // Elimina un intento por su ID
+    function eliminarIntento(id) {
+      if (confirm('¿Deseas eliminar este intento?')) {
+        fetch(`${API_URL}/${id}`, {
+          method: 'DELETE'
+        }).then(() => cargarIntentos());
+      }
+    }
+
+    // Elimina desde el modal
+    function eliminarDesdeModal() {
+      const id = document.getElementById('idIntento').value;
+      if (id) eliminarIntento(id);
+      $('#modalIntento').modal('hide');
+    }
+
+    // Exporta todos los intentos a un archivo PDF
+    async function exportarPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(16);
+      doc.text("Reporte de Intentos Fallidos", 20, 20);
+      const data = await fetch(API_URL).then(res => res.json());
+      let y = 30;
+      data.forEach((i, idx) => {
+        doc.setFontSize(12);
+        doc.text(`ID: ${i.id} | Fecha: ${i.fecha} | Motivo: ${i.motivo} | Área: ${i.area || '—'}`, 10, y);
+        y += 10;
+        if (y > 270) {
+          doc.addPage();
+          y = 20;
+        }
+      });
+      doc.save("intentos_fallidos.pdf");
+    }
+
+    // Ejecuta la carga al iniciar
+    cargarIntentos();
+  </script>
+</body>
+</html>

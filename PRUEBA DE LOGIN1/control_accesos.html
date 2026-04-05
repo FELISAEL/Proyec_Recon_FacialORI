@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Control de Accesos</title>
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.6.0/css/bootstrap.min.css">
+
+<style>
+body {
+    background-color: #0d0d0d;
+    color: white;
+}
+
+.card {
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 10px;
+}
+
+.card:hover {
+    border-color: gold;
+    transform: scale(1.02);
+    transition: 0.3s;
+}
+
+label {
+    cursor: pointer;
+}
+
+.titulo {
+    color: gold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <h3 class="text-center titulo">Panel de Control de Accesos</h3>
+
+    <!-- Selección de empleado -->
+    <div class="card p-3 mt-4">
+        <h5>Seleccionar empleado</h5>
+
+        <select id="idEmpleado" class="form-control" onchange="cargarPermisos()">
+            <option value="1">Félix</option>
+            <option value="2">Juan</option>
+            <option value="3">María</option>
+        </select>
+    </div>
+
+    <!-- Permisos -->
+    <div class="card p-3 mt-4">
+        <h5>Áreas permitidas</h5>
+
+        <label>
+            <input type="checkbox" onchange="toggleAcceso('administracion', this)">
+            Administración
+        </label><br>
+
+        <label>
+            <input type="checkbox" onchange="toggleAcceso('operativo', this)">
+            Operativo
+        </label><br>
+
+        <label>
+            <input type="checkbox" onchange="toggleAcceso('recepcion', this)">
+            Recepción
+        </label><br>
+    </div>
+
+</div>
+
+<script>
+
+let permisosFake = {
+    1: ["operativo", "recepcion"],
+    2: ["administracion"],
+    3: ["operativo"]
+};
+
+// 🔄 Cargar permisos (simulado)
+function cargarPermisos() {
+    const id = document.getElementById("idEmpleado").value;
+
+    let areas = permisosFake[id] || [];
+
+    document.querySelectorAll("input[type=checkbox]").forEach(cb => {
+        cb.checked = false;
+    });
+
+    areas.forEach(area => {
+        let checkbox = document.querySelector(`input[onchange*="${area}"]`);
+        if (checkbox) checkbox.checked = true;
+    });
+}
+
+// ➕➖ Toggle acceso
+function toggleAcceso(area, checkbox) {
+    const id = document.getElementById("idEmpleado").value;
+
+    if (!permisosFake[id]) permisosFake[id] = [];
+
+    if (checkbox.checked) {
+        permisosFake[id].push(area);
+        alert("✅ Acceso agregado a " + area);
+    } else {
+        permisosFake[id] = permisosFake[id].filter(a => a !== area);
+        alert("❌ Acceso eliminado de " + area);
+    }
+
+    console.log("Permisos actuales:", permisosFake);
+}
+
+// Cargar inicial
+cargarPermisos();
+
+</script>
+
+</body>
+</html>

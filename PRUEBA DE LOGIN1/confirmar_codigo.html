@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Confirmar Código</title>
+  <style>
+    /* Estilos generales para el fondo y fuente */
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom, #1e2a38, #283a4d);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    /* Contenedor principal */
+    .container {
+      background-color: #2c3e50;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+      width: 350px;
+    }
+
+    /* Título */
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    /* Campos de entrada y botón */
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    /* Botón principal */
+    button {
+      background-color: #1abc9c;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #16a085;
+    }
+
+    /* Estilos para mensajes */
+    .mensaje {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 0.95rem;
+    }
+
+    .error {
+      color: #ff4d4d;
+    }
+
+    .exito {
+      color: #2ecc71;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Contenedor del formulario -->
+<div class="container">
+  <h2>Validar Código</h2>
+  <form id="formCodigo">
+    <!-- Campo de correo -->
+    <input type="email" id="correo" placeholder="Correo registrado" required />
+    <!-- Campo de código -->
+    <input type="text" id="codigo" placeholder="Código de 6 dígitos" maxlength="6" required />
+    <!-- Botón para confirmar -->
+    <button type="submit">Confirmar</button>
+    <!-- Mensaje dinámico -->
+    <div id="mensaje" class="mensaje"></div>
+  </form>
+
+  <!-- Opciones que aparecen solo si el código es válido -->
+  <div id="opciones" style="display: none; margin-top: 20px;">
+    <button onclick="redirigirRestablecer()">Crear nueva contraseña</button>
+    <button onclick="enviarActual()">Enviar contraseña actual al correo</button>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('formCodigo');
+  const mensaje = document.getElementById('mensaje');
+  const opciones = document.getElementById('opciones');
+
+  // Al enviar el formulario se valida el código ingresado
+  form.addEventListener('submit', function(e) {
+    e.preventDefault(); // Evita recargar la página
+    mensaje.textContent = "";
+    opciones.style.display = "none";
+
+    const correo = document.getElementById('correo').value;
+    const codigo = document.getElementById('codigo').value;
+
+    // Validación del código en el backend
+    fetch("http://localhost:8080/api/recuperacion/validar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ correo, codigo })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data === true) {
+        // Si el código es correcto, se marca como resuelto
+        fetch("http://localhost:8080/api/recuperacion/resuelto", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ correo, codigo })
+        }).then(() => {
+          mensaje.textContent = "Código confirmado. Elige una opción:";
+          mensaje.className = "mensaje exito";
+          opciones.style.display = "block"; // Se muestran las opciones
+        });
+      } else {
+        mensaje.textContent = "Código inválido o expirado.";
+        mensaje.className = "mensaje error";
+      }
+    })
+    .catch(() => {
+      mensaje.textContent = "Error al validar el código.";
+      mensaje.className = "mensaje error";
+    });
+  });
+
+  // Redirecciona a la pantalla para crear una nueva contraseña
+  function redirigirRestablecer() {
+    const correo = document.getElementById('correo').value;
+    window.location.href = `restablecer_contrasena.html?correo=${encodeURIComponent(correo)}`;
+  }
+
+  // Envía al correo la contraseña actual del usuario
+  function enviarActual() {
+    const correo = document.getElementById('correo').value;
+    fetch("http://localhost:8080/api/usuarios-admin/enviar-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ correo })
+    })
+    .then(res => res.text())
+    .then(data => {
+      mensaje.textContent = data;
+      mensaje.className = "mensaje exito";
+
+      if (data.includes("fue enviada")) {
+        mensaje.textContent += " Redirigiendo al inicio de sesión...";
+        setTimeout(() => {
+          window.location.href = "login_admin.html";
+        }, 2000);
+      }
+    })
+    .catch(() => {
+      mensaje.textContent = "Error al enviar la contraseña.";
+      mensaje.className = "mensaje error";
+    });
+  }
+</script>
+
+</body>
+</html>

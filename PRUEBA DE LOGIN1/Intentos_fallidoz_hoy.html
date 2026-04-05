@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Intentos Fallidos Detallados</title>
+
+  <!-- Bootstrap para estilos modernos -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <!-- jQuery para facilitar el manejo del DOM -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <style>
+    /* Estilo general del cuerpo */
+    body {
+      background-color: #1c1c1c;
+      color: white;
+      padding: 20px;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* Título principal */
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ffc107;
+    }
+
+    /* Estilo de la tabla */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #2b2b2b;
+      color: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    /* Celdas de tabla */
+    th, td {
+      padding: 10px;
+      text-align: center;
+      border-bottom: 1px solid #444;
+    }
+
+    /* Encabezados */
+    th {
+      background-color: #343a40;
+    }
+
+    /* Efecto hover en filas */
+    tr:hover {
+      background-color: #3d3d3d;
+    }
+
+    /* Estilo para imágenes en la tabla */
+    img {
+      max-width: 90px;
+      border-radius: 5px;
+    }
+
+    /* Botones generales */
+    .btn {
+      margin: 10px;
+    }
+
+    /* Botón de advertencia */
+    .btn-warning {
+      background-color: #ffc107;
+      color: black;
+    }
+
+    .btn-warning:hover {
+      background-color: #e0a800;
+    }
+
+    /* Botón de volver */
+    .btn-danger {
+      background-color: #dc3545;
+    }
+
+    .btn-danger:hover {
+      background-color: #c82333;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Encabezado -->
+  <h1>Intentos Fallidos de Hoy</h1>
+
+  <!-- Botones de acción -->
+  <div class="mb-3">
+    <button class="btn btn-warning" onclick="cargarIntentosFallidos()">Cargar Intentos</button>
+    <button class="btn btn-danger" onclick="window.location.href='panel_admin.html'">Volver</button>
+  </div>
+
+  <!-- Tabla que muestra los intentos -->
+  <table id="tablaFallidos">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>ID Empleado</th>
+        <th>Nombre</th>
+        <th>Área Intento Ingresar</th>
+        <th>Motivo</th>
+        <th>Fecha</th>
+        <th>Imagen</th>
+        <th>Descargar</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    // Función que carga los intentos fallidos del día desde la API
+    function cargarIntentosFallidos() {
+      fetch(" http://localhost:8080/api/intentos/intentos/hoy")
+        .then(res => res.json())
+        .then(data => {
+          const tbody = document.querySelector("#tablaFallidos tbody");
+          tbody.innerHTML = "";
+
+          // Si no hay datos, se muestra un mensaje
+          if (data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8">No hay intentos fallidos registrados hoy.</td></tr>`;
+            return;
+          }
+
+          // Itera cada intento recibido
+          data.forEach(item => {
+            const fila = document.createElement("tr");
+
+            // Soporte para dos variantes de nombre del campo imagen
+            const base64 = item.imagenBase64 || item.imagen_base64;
+
+            // Imagen mostrada en la tabla si existe
+            const imagenHTML = base64
+              ? `<img src="data:image/jpeg;base64,${base64}" alt="rostro">`
+              : "-";
+
+            // Botón de descarga si hay imagen
+            const botonDescarga = base64
+              ? `<a download="rostro_${item.id}.jpg" href="data:image/jpeg;base64,${base64}" class="btn btn-sm btn-outline-light">📥</a>`
+              : "-";
+
+            // Construcción de la fila HTML
+            fila.innerHTML = `
+              <td>${item.id}</td>
+              <td>${item.id_empleado ?? "-"}</td>
+              <td>${item.nombre_empleado ?? "Desconocido"}</td>
+              <td>${item.area}</td>
+              <td>${item.motivo}</td>
+              <td>${item.fecha}</td>
+              <td>${imagenHTML}</td>
+              <td>${botonDescarga}</td>
+            `;
+
+            tbody.appendChild(fila);
+          });
+        })
+        .catch(err => {
+          console.error("Error al cargar intentos fallidos:", err);
+          alert("❌ Error al cargar los intentos fallidos.");
+        });
+    }
+
+    // Carga inicial automática al abrir la página
+    cargarIntentosFallidos();
+  </script>
+
+</body>
+</html>

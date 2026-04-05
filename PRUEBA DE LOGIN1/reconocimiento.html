@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reconocimiento Facial</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: url('img/img2.png') no-repeat center center fixed;
+      background-size: cover;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .container {
+      background-color: rgba(0, 0, 0, 0.55);
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .container h1 {
+      color: #ffffff;
+      font-size: 1.8rem;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      font-size: 1rem;
+      padding: 12px 24px;
+      border-radius: 8px;
+      margin: 10px 0;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: bold;
+    }
+
+    .btn-admin {
+      background-color: rgba(0, 136, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid #0088ff;
+    }
+
+    .btn-admin:hover {
+      background-color: rgba(0, 136, 255, 0.35);
+    }
+
+    .btn-operativo {
+      background-color: rgba(0, 204, 153, 0.15);
+      color: #ffffff;
+      border: 1px solid #00cc99;
+    }
+
+    .btn-operativo:hover {
+      background-color: rgba(0, 204, 153, 0.35);
+    }
+
+    .btn-root {
+      background-color: rgba(255, 140, 0, 0.15);
+      color: #ffffff;
+      border: 1px solid #ff8c00;
+    }
+
+    .btn-root:hover {
+      background-color: rgba(255, 140, 0, 0.35);
+    }
+
+    /* GRID */
+    .grid-salas {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    @media (max-width: 500px) {
+      .grid-salas {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 🔥 BOTONES PRO */
+    .grid-salas .btn {
+      width: 100%;
+      height: 90px;
+      margin: 0;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+
+      gap: 6px;
+      text-align: center;
+      padding: 10px;
+
+      font-size: 0.9rem;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    /* ICONOS */
+    .grid-salas .btn span {
+      font-size: 22px;
+    }
+
+    /* HOVER PRO */
+    .grid-salas .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(0, 204, 153, 0.25);
+    }
+
+  </style>
+</head>
+
+<script>
+  function iniciarReconocimiento(area) {
+    fetch("http://localhost:5000/iniciar-reconocimiento", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ area: area })
+    })
+    .then(res => res.json())
+    .then(data => alert(data.mensaje))
+    .catch(err => alert("Error: " + err));
+  }
+</script>
+
+<body>
+  <div class="container">
+    <h1>Reconocimiento Facial</h1>
+
+    <!-- SOLO ADMIN SE QUEDA ARRIBA -->
+<button class="btn btn-root" onclick="location.href='login_admin.html'">Administrador/Registra
+</button>
+
+<!-- TODO LO DEMÁS EN GRID -->
+<div class="grid-salas">
+
+  <button class="btn btn-operativo" onclick="iniciarReconocimiento('Administracion')">
+    <span>🚪</span> Recepción
+  </button>
+
+  <button class="btn btn-operativo" onclick="iniciarReconocimiento('Operativo')">
+    <span>👷</span> Operativo
+  </button>
+
+  <button class="btn btn-operativo" onclick="iniciarReconocimiento('Mantrab')">
+    <span>🧪</span> Mantrab
+  </button>
+
+  <button class="btn btn-operativo" onclick="iniciarReconocimiento('Redes')">
+    <span>🌐</span> Redes
+  </button>
+
+  <button class="btn btn-operativo" onclick="iniciarReconocimiento('Servidores')">
+    <span>🗄️</span> Servidores
+  </button>
+
+  <button class="btn btn-operativo" onclick="iniciarReconocimiento('NOC')">
+    <span>🖥️</span> NOC
+  </button>
+
+  <button class="btn btn-operativo" onclick="iniciarReconocimiento('Energía')">
+    <span>🔋</span> Energía
+  </button>
+
+  <button class="btn btn-operativo" onclick="iniciarReconocimiento('UPS')">
+    <span>⚡</span> UPS
+  </button>
+
+  <button class="btn btn-operativo" onclick="iniciarReconocimiento('Aire acondicionado')">
+    <span>❄️</span> Aire acondicionado
+  </button>
+
+  <button class="btn btn-admin" onclick="iniciarReconocimiento('Dashboard')">
+    <span>📊</span> Dashboard
+  </button>
+
+</div>
+    </div>
+
+  </div>
+</body>
+</html>

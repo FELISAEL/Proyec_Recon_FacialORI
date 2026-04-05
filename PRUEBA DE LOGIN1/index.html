@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro de Empleado</title>
+  <!-- Bootstrap 5 para estilos -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    /* Estilo general del cuerpo */
+    body {
+      background-color: #e3f2fd;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    /* Tarjeta con fondo degradado */
+    .card {
+      background: linear-gradient(135deg, #2c3e50, #34495e);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      color: white;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    /* Estilos para campos de entrada */
+    .form-control {
+      background-color: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: white;
+    }
+
+    .form-control::placeholder {
+      color: #ccc;
+    }
+
+    .form-control:focus {
+      background-color: rgba(255, 255, 255, 0.2);
+      border: 1px solid #90caf9;
+      color: white;
+      box-shadow: none;
+    }
+
+    /* Estilo para botones */
+    .btn-primary {
+      background-color: #42a5f5;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background-color: #1e88e5;
+    }
+
+    .btn-success {
+      background-color: #66bb6a;
+      border: none;
+    }
+
+    .btn-success:hover {
+      background-color: #43a047;
+    }
+
+    .mensaje {
+      margin-top: 15px;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3 class="text-center mb-4">Registrar Nuevo Empleado</h3>
+    
+    <!-- Formulario de Registro -->
+    <form id="registroForm">
+      <input type="text" id="nombre" class="form-control mb-2" placeholder="Nombre completo" required>
+
+      <!-- Validación: solo números y máximo 13 dígitos -->
+      <input type="text" id="dpi" class="form-control mb-2" placeholder="DPI" maxlength="13"
+        pattern="\d{13}" title="El DPI debe contener exactamente 13 dígitos numéricos"
+        required oninput="this.value = this.value.replace(/\D/g, '')">
+
+      <input type="date" id="fechaNacimiento" class="form-control mb-2" required>
+
+      <select id="sexo" class="form-control mb-2" required>
+        <option value="">Seleccione sexo</option>
+        <option value="Masculino">Masculino</option>
+        <option value="Femenino">Femenino</option>
+      </select>
+
+      <!-- Validación: solo 8 números -->
+      <input type="text" id="telefono" class="form-control mb-2" placeholder="Teléfono" maxlength="8"
+        pattern="\d{8}" title="El teléfono debe contener exactamente 8 dígitos numéricos"
+        required oninput="this.value = this.value.replace(/\D/g, '')">
+
+      <input type="email" id="correo" class="form-control mb-2" placeholder="Correo electrónico" required>
+
+      <!-- Área -->
+      <select id="tipoPuesto" class="form-control mb-2" onchange="cargarPuestosPorTipo()" required>
+        <option value="">Seleccione un área</option>
+        <option value="administrativo">Administración</option>
+        <option value="operativo">Operativo</option>
+      </select>
+
+      <!-- Puestos -->
+      <select id="puesto" class="form-control mb-3" required>
+        <option value="">Seleccione un puesto</option>
+      </select>
+
+      <!-- Botón para abrir cámara y capturar rostro -->
+      <button type="button" class="btn btn-primary w-100 mb-2" onclick="capturarRostro()">Abrir Cámara y Capturar Rostro</button>
+
+      <!-- Botón para registrar -->
+      <button type="button" class="btn btn-success w-100" onclick="registrarEmpleado()">Registrar Empleado</button>
+
+      <!-- Mensaje de respuesta -->
+      <div class="mensaje" id="mensaje"></div>
+    </form>
+
+    <!-- Botón para volver al panel principal -->
+    <button class="btn btn-warning w-100 mt-2" onclick="window.location.href='panel_admin.html'"> Volver </button>
+  </div>
+
+  <!-- Lógica JavaScript -->
+  <script>
+    let encodingRostro = null;
+
+    // Llama al backend Python para capturar rostro
+    function capturarRostro() {
+      const mensaje = document.getElementById('mensaje');
+      mensaje.style.color = "#fff";
+      mensaje.textContent = "Abriendo cámara desde Python...";
+
+      fetch('http://localhost:5000/capturar-rostro')
+        .then(res => res.json())
+        .then(data => {
+          if (data.encoding) {
+            encodingRostro = data.encoding;
+            mensaje.style.color = "lightgreen";
+            mensaje.textContent = "Rostro capturado correctamente.";
+          } else {
+            mensaje.style.color = "red";
+            mensaje.textContent = "No se detectó un rostro válido.";
+          }
+        })
+        .catch(() => {
+          mensaje.style.color = "red";
+          mensaje.textContent = "Error al comunicar con Python.";
+        });
+    }
+
+    // Carga dinámicamente los puestos según el área seleccionada
+    function cargarPuestosPorTipo() {
+      const tipo = document.getElementById("tipoPuesto").value;
+      const puestoSelect = document.getElementById("puesto");
+      puestoSelect.innerHTML = '<option value="">Cargando puestos...</option>';
+
+      let url = tipo === 'administrativo'
+        ? "http://localhost:8080/api/puestos-admin"
+        : "http://localhost:8080/api/puestos-no-admin";
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          puestoSelect.innerHTML = '<option value="">Seleccione un puesto</option>';
+          data.forEach(p => {
+            const opt = document.createElement("option");
+            opt.value = p.puesto;
+            opt.textContent = p.puesto;
+            puestoSelect.appendChild(opt);
+          });
+        })
+        .catch(() => {
+          puestoSelect.innerHTML = '<option value="">Error al cargar puestos</option>';
+        });
+    }
+
+    // Envía los datos al backend para registrar empleado
+    function registrarEmpleado() {
+      const nombre = document.getElementById('nombre').value;
+      const dpi = document.getElementById('dpi').value;
+      const fechaNacimiento = document.getElementById('fechaNacimiento').value;
+      const sexo = document.getElementById('sexo').value;
+      const telefono = document.getElementById('telefono').value;
+      const correo = document.getElementById('correo').value;
+      const tipo = document.getElementById('tipoPuesto').value;
+      const puesto = document.getElementById('puesto').value;
+      const mensaje = document.getElementById('mensaje');
+
+      // Validaciones de formato
+      if (!/^[0-9]{13}$/.test(dpi)) {
+        mensaje.style.color = "orange";
+        mensaje.textContent = "El DPI debe tener exactamente 13 dígitos numéricos.";
+        return;
+      }
+
+      if (!/^[0-9]{8}$/.test(telefono)) {
+        mensaje.style.color = "orange";
+        mensaje.textContent = "El teléfono debe tener exactamente 8 dígitos numéricos.";
+        return;
+      }
+
+      // Verifica que todos los campos estén completos
+      if (!nombre || !dpi || !fechaNacimiento || !sexo || !telefono || !correo || !tipo || !puesto) {
+        mensaje.style.color = "orange";
+        mensaje.textContent = "Todos los campos son obligatorios.";
+        return;
+      }
+
+      // Verifica que se haya capturado un rostro
+      if (!encodingRostro) {
+        mensaje.style.color = "orange";
+        mensaje.textContent = "Debes capturar el rostro antes de registrar.";
+        return;
+      }
+
+      const area = tipo === 'administrativo' ? 'Administración' : 'Operativo';
+
+      const datos = {
+        nombre,
+        dpi,
+        fechaNacimiento,
+        sexo,
+        telefono,
+        correo,
+        area,
+        puesto,
+        encoding: JSON.stringify(encodingRostro),
+        estado: 1
+      };
+
+      // Envío al backend Spring Boot
+      fetch('http://localhost:8080/api/empleados', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos)
+      })
+      .then(res => {
+        if (res.ok) {
+          mensaje.style.color = "lightgreen";
+          mensaje.textContent = "Empleado registrado correctamente.";
+          document.getElementById('registroForm').reset();
+          encodingRostro = null;
+        } else {
+          mensaje.style.color = "red";
+          mensaje.textContent = "Error al registrar en backend.";
+        }
+      })
+      .catch(() => {
+        mensaje.style.color = "red";
+        mensaje.textContent = "Error de conexión con el backend.";
+      });
+    }
+  </script>
+</body>
+</html>

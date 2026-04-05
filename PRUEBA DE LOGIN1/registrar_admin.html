@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Administradores</title>
+
+  <!-- Bootstrap para estilos modernos -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+  <!-- jQuery para facilitar eventos y AJAX -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <style>
+    /* Estilo general del cuerpo */
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom, #0e0e0e, #1f1f1f);
+      color: white;
+      padding: 20px;
+    }
+
+    /* Título principal */
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ffcc00;
+    }
+
+    /* Estilos para la tabla de administradores */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #1c1c1c;
+      color: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 8px rgba(255,255,255,0.1);
+    }
+
+    th, td {
+      padding: 12px 10px;
+      text-align: center;
+      border-bottom: 1px solid #333;
+    }
+
+    th {
+      background-color: #2c2c2c;
+      font-weight: bold;
+    }
+
+    tr:hover {
+      background-color: #333;
+      cursor: pointer;
+    }
+
+    /* Estilos para los botones */
+    .btn {
+      background-color: #ffcc00;
+      color: black;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px 10px 20px 0;
+    }
+
+    .btn:hover {
+      background-color: #e6b800;
+    }
+
+    .btn-rojo {
+      background-color: #e74c3c;
+    }
+
+    .btn-rojo:hover {
+      background-color: #c0392b;
+    }
+
+    /* Estilos del modal */
+    .modal-content {
+      background-color: #2c2c2c;
+      color: white;
+      border-radius: 10px;
+      border: none;
+    }
+
+    .modal-header, .modal-footer {
+      border: none;
+    }
+
+    .modal-title {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Encabezado principal -->
+<h1>Administradores Registrados</h1>
+
+<!-- Botones de acción -->
+<div class="d-flex justify-content-start mb-3">
+  <button class="btn" onclick="cargarAdmins()">Cargar</button>
+  <button class="btn" onclick="abrirModalNuevo()">Agregar Nuevo</button>
+</div>
+
+<!-- Tabla para mostrar administradores -->
+<table id="tablaAdmins">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Usuario</th>
+      <th>Correo</th>
+      <th>Rol</th>
+      <th>Estado</th>
+      <th>Fecha de Registro</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<!-- Botón para volver -->
+<button class="btn btn-rojo" onclick="window.location.href='panel_admin.html'">Volver</button>
+
+<!-- Modal para agregar o editar administradores -->
+<div class="modal fade" id="modalAdmin" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Formulario de Administrador</h5>
+        <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Campos del formulario -->
+        <input type="hidden" id="idAdmin">
+        <div class="form-group">
+          <label>Usuario</label>
+          <input type="text" id="username" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="password" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Correo</label>
+          <input type="email" id="correo" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Rol</label>
+          <select id="rol" class="form-control">
+            <option value="admin">admin</option>
+            <option value="admin1">admin1</option>
+            <option value="adminsa">adminsa</option>
+            <option value="adminsajua">adminsajua</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Estado</label>
+          <select id="estado" class="form-control">
+            <option value="1">Activo</option>
+            <option value="0">Inactivo</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-success" onclick="guardarAdmin()">Guardar</button>
+        <button class="btn btn-danger" onclick="eliminarAdmin()">Eliminar</button>
+        <button class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts: Bootstrap + lógica JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Función para obtener los administradores y mostrarlos
+  function cargarAdmins() {
+    fetch("http://localhost:8080/api/usuarios-admin")
+      .then(res => res.json())
+      .then(data => {
+        const tabla = document.querySelector("#tablaAdmins tbody");
+        tabla.innerHTML = "";
+        data.forEach(admin => {
+          const fila = document.createElement("tr");
+          fila.innerHTML = `
+            <td>${admin.id}</td>
+            <td>${admin.username}</td>
+            <td>${admin.correo}</td>
+            <td>${admin.rol}</td>
+            <td>${admin.estado === 1 ? 'Activo' : 'Inactivo'}</td>
+            <td>${admin.fecha_creacion ? new Date(admin.fecha_creacion).toLocaleString() : '-'}</td>
+            <td><button class="btn btn-sm" onclick='editarAdmin(${JSON.stringify(admin)})'>Editar</button></td>
+          `;
+          tabla.appendChild(fila);
+        });
+      });
+  }
+
+  // Función para limpiar y abrir el formulario nuevo
+  function abrirModalNuevo() {
+    document.getElementById("idAdmin").value = "";
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("correo").value = "";
+    document.getElementById("rol").value = "admin";
+    document.getElementById("estado").value = "1";
+    $('#modalAdmin').modal('show');
+  }
+
+  // Función para editar un administrador
+  function editarAdmin(admin) {
+    document.getElementById("idAdmin").value = admin.id;
+    document.getElementById("username").value = admin.username;
+    document.getElementById("password").value = ""; // contraseña no se muestra por seguridad
+    document.getElementById("correo").value = admin.correo;
+    document.getElementById("rol").value = admin.rol;
+    document.getElementById("estado").value = admin.estado;
+    $('#modalAdmin').modal('show');
+  }
+
+  // Función para guardar (crear o actualizar) un administrador
+  function guardarAdmin() {
+    const admin = {
+      id: document.getElementById("idAdmin").value || null,
+      username: document.getElementById("username").value,
+      password: document.getElementById("password").value,
+      correo: document.getElementById("correo").value,
+      rol: document.getElementById("rol").value,
+      estado: parseInt(document.getElementById("estado").value)
+    };
+
+    const metodo = admin.id ? "PUT" : "POST";
+
+    fetch("http://localhost:8080/api/usuarios-admin", {
+      method: metodo,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(admin)
+    })
+    .then(res => {
+      if (!res.ok) throw new Error("Error en guardado");
+      return res.text();
+    })
+    .then(() => {
+      alert(" Guardado correctamente");
+      $('#modalAdmin').modal('hide');
+      cargarAdmins();
+    })
+    .catch(() => alert(" El sistema no acepta tu correo. Debe terminar en '.com' o '.gt'"));
+  }
+
+  // Función para eliminar un administrador
+  function eliminarAdmin() {
+    const id = document.getElementById("idAdmin").value;
+    if (!id) return alert("Selecciona un registro primero.");
+    if (!confirm("¿Seguro que deseas eliminar este administrador?")) return;
+
+    fetch(`http://localhost:8080/api/usuarios-admin/${id}`, { method: "DELETE" })
+      .then(res => {
+        if (!res.ok) throw new Error("Error al eliminar");
+        return res.text();
+      })
+      .then(() => {
+        alert(" Eliminado correctamente");
+        $('#modalAdmin').modal('hide');
+        cargarAdmins();
+      })
+      .catch(() => alert(" No se pudo eliminar"));
+  }
+</script>
+</body>
+</html>

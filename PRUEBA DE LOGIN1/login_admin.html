@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Login Administrador</title>
+  <!-- Carga iconos de Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* Estilos generales */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url('img/img.png'); /* Fondo de pantalla */
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    /* Contenedor principal del login */
+    .login-container {
+      background: rgba(255, 255, 255, 0.07); /* Fondo semitransparente */
+      padding: 35px 30px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+      text-align: center;
+      width: 320px;
+    }
+
+    /* Título del formulario */
+    .login-container h2 {
+      margin-bottom: 25px;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    /* Grupo de entrada con ícono */
+    .input-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    /* Iconos dentro del input */
+    .input-group i {
+      position: absolute;
+      top: 50%;
+      left: 12px;
+      transform: translateY(-50%);
+      color: #ddd;
+    }
+
+    /* Campos de texto del login */
+    .input-group input {
+      width: 100%;
+      padding: 10px 10px 10px 35px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      font-size: 1rem;
+    }
+
+    .input-group input::placeholder {
+      color: #ccc; /* Color de texto en el placeholder */
+    }
+
+    /* Botón principal (Ingresar) */
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 25px;
+      background-color: #ffffff;
+      color: #6c2bd9;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      font-size: 1rem;
+    }
+
+    /* Efecto hover para los botones */
+    button:hover {
+      background-color: #eaeaea;
+    }
+
+    /* Enlace para recuperar contraseña */
+    .link-recuperar {
+      color: #ccc;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      display: block;
+      text-decoration: underline;
+    }
+
+    /* Mensaje de error de validación o login */
+    .error {
+      color: #ff4d4d;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    /* Botón "Volver" con estilo oscuro + celeste */
+.boton-volver {
+  background: linear-gradient(to right, #7b42f6, #b01eff); /* degradado morado */
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 25px;
+  font-weight: bold;
+  font-size: 1rem;
+  width: 100%;
+  margin-top: 10px;
+  box-shadow: 0 4px 15px rgba(123, 66, 246, 0.4);
+  transition: all 0.3s ease;
+}
+
+.boton-volver:hover {
+  background: linear-gradient(to right, #b01eff, #7b42f6); /* reversa el degradado */
+  transform: scale(1.03);
+  box-shadow: 0 6px 20px rgba(176, 30, 255, 0.6);
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- Contenedor del formulario de login -->
+  <div class="login-container">
+    <h2>Iniciar Sesión</h2>
+
+    <!-- Formulario de autenticación -->
+    <form id="loginForm">
+      <!-- Campo de usuario con ícono -->
+      <div class="input-group">
+        <i class="fas fa-user"></i>
+        <input type="text" id="username" placeholder="Usuario" required />
+      </div>
+
+      <!-- Campo de contraseña con ícono -->
+      <div class="input-group">
+        <i class="fas fa-lock"></i>
+        <input type="password" id="password" placeholder="Contraseña" required />
+      </div>
+
+      <!-- Botón de enviar formulario -->
+      <button type="submit">Ingresar</button>
+
+      <!-- Enlace para recuperar contraseña -->
+      <a href="recuperar.html" class="link-recuperar">¿Olvidaste tu contraseña?</a>
+
+      <!-- Botón para volver a pantalla pública -->
+      <button type="button" class="boton-volver" onclick="window.location.href='reconocimiento.html'">Volver </button>
+
+      <!-- Contenedor para mostrar mensajes de error -->
+      <div id="errorMsg" class="error"></div>
+    </form>
+  </div>
+
+  <script>
+    // Referencia al formulario y al contenedor de error
+    const form = document.getElementById('loginForm');
+    const errorMsg = document.getElementById('errorMsg');
+
+    // Manejo del envío del formulario
+    form.addEventListener('submit', function(event) {
+      event.preventDefault(); // Evita que se recargue la página
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      // Validación básica de campos vacíos
+      if (!username || !password) {
+        errorMsg.textContent = "Por favor ingresa usuario y contraseña.";
+        return;
+      }
+
+      // Envío al backend (API de login)
+      fetch('http://localhost:8080/api/usuarios-admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }) // Datos enviados al servidor
+      })
+      .then(response => {
+        if (response.ok) {
+          // Si las credenciales son válidas, redirige al panel
+          window.location.href = 'panel_admin.html';
+        } else if (response.status === 401 || response.status === 403) {
+          // Usuario o contraseña incorrectos
+          errorMsg.textContent = "Credenciales incorrectas.";
+        } else {
+          // Otros errores de servidor
+          errorMsg.textContent = "Error del servidor. Inténtalo más tarde.";
+        }
+      })
+      .catch(() => {
+        // Error de conexión con el servidor
+        errorMsg.textContent = "No se pudo conectar al servidor.";
+      });
+    });
+  </script>
+
+</body>
+</html>

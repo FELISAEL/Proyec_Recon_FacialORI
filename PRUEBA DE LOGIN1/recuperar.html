@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Recuperar Contraseña</title>
+
+  <!-- Estilos internos -->
+  <style>
+    /* Estilo general del cuerpo de la página */
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom, #1e2a38, #283a4d);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    /* Contenedor del formulario */
+    .container {
+      background-color: #2c3e50;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+      width: 350px;
+    }
+
+    /* Título */
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    /* Inputs y botón */
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    /* Estilo del botón */
+    button {
+      background-color: #1abc9c;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Efecto hover para botón */
+    button:hover {
+      background-color: #16a085;
+    }
+
+    /* Mensajes de resultado */
+    .mensaje {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 0.95rem;
+    }
+
+    /* Colores para mensajes de error y éxito */
+    .error {
+      color: #ff4d4d;
+    }
+
+    .exito {
+      color: #2ecc71;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Formulario principal -->
+<div class="container">
+  <h2>Recuperar Contraseña</h2>
+  <form id="formRecuperar">
+    <!-- Campo de entrada del correo -->
+    <input type="email" id="correo" placeholder="Ingresa tu correo" required />
+    <!-- Botón para enviar código -->
+    <button type="submit">Enviar código</button>
+    <!-- Mensaje dinámico -->
+    <div id="mensaje" class="mensaje"></div>
+  </form>
+</div>
+
+<!-- Script principal -->
+<script>
+  // Selección del formulario y contenedor del mensaje
+  const form = document.getElementById('formRecuperar');
+  const mensaje = document.getElementById('mensaje');
+
+  // Evento al enviar el formulario
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();  // Evita recarga de página
+    mensaje.textContent = "";  // Limpia mensaje anterior
+
+    // Obtiene el valor del correo ingresado
+    const correo = document.getElementById('correo').value;
+
+    // Llamada POST a la API de recuperación
+    fetch("http://localhost:8080/api/recuperacion/solicitud", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        correo: correo,
+        telefono: "",          // Teléfono vacío porque no se usa aquí
+        metodo: "correo"       // Método de recuperación vía correo
+      })
+    })
+    .then(response => response.text())  // Respuesta como texto
+    .then(data => {
+      // Verifica si el mensaje contiene éxito
+      if (data.includes("éxito") || data.includes("exito")) {
+        mensaje.textContent = "Código enviado correctamente. Revisa tu correo.";
+        mensaje.className = "mensaje exito";
+
+        // Redirecciona después de 2 segundos
+        setTimeout(() => {
+          window.location.href = "confirmar_codigo.html";
+        }, 2000);
+      } else {
+        // Muestra mensaje de error del backend
+        mensaje.textContent = data;
+        mensaje.className = "mensaje error";
+      }
+    })
+    .catch(err => {
+      // Muestra error si falla la conexión
+      mensaje.textContent = "Error al conectar con el servidor.";
+      mensaje.className = "mensaje error";
+    });
+  });
+</script>
+
+</body>
+</html>
